@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import SearchItem from "./SearchItem";
 import { useGetAllBooksQuery } from "../../../store/api/endpoints/Books";
 import { useAppSelector } from "../../../hooks/redux";
@@ -46,40 +47,50 @@ const SearchLoaderContainer = styled.div`
 
 const SearchWrapper = () => {
   const { searchQuery } = useAppSelector((state) => state.search);
+  const shouldShowResults = useMemo(
+    () => searchQuery.length > 3,
+    [searchQuery.length]
+  );
+
   const {
     data: books,
     isFetching,
     isLoading,
-  } = useGetAllBooksQuery({
-    page: 1,
-    searchQuery,
-  });
-  const query = searchQuery.length > 3;
+  } = useGetAllBooksQuery(
+    {
+      page: 1,
+      searchQuery,
+    },
+    {
+      // Skip query if search query is too short
+      skip: !shouldShowResults,
+    }
+  );
+
   const isGettingBooks = isLoading || isFetching;
+  const bookList = useMemo(() => books?.docs || [], [books?.docs]);
+
+  if (!shouldShowResults) {
+    return null;
+  }
 
   return (
-    <>
-      {query ? (
-        <StyledContainer>
-          <div>
-            <ResultsContainer>
-              {isGettingBooks ? (
-                <SearchWrapperLoading />
-              ) : (
-                <ResultsList>
-                  {books?.docs.map((book: Book) => (
-                    <SearchItem key={book.key} book={book} />
-                  ))}
-                </ResultsList>
-              )}
-              <SearchWrapperResults />
-            </ResultsContainer>
-          </div>
-        </StyledContainer>
-      ) : (
-        ""
-      )}
-    </>
+    <StyledContainer>
+      <div>
+        <ResultsContainer>
+          {isGettingBooks ? (
+            <SearchWrapperLoading />
+          ) : (
+            <ResultsList>
+              {bookList.map((book: Book) => (
+                <SearchItem key={book.key} book={book} />
+              ))}
+            </ResultsList>
+          )}
+          <SearchWrapperResults />
+        </ResultsContainer>
+      </div>
+    </StyledContainer>
   );
 };
 

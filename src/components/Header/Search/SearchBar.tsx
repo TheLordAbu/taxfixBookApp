@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { IoClose, IoSearch } from "react-icons/io5";
 import { useAppSelector } from "../../../hooks/redux";
 import { useDispatch } from "react-redux";
@@ -54,28 +54,65 @@ const IconSpan = styled.span`
 
 const SearchBar = () => {
   const { searchQuery } = useAppSelector((state) => state.search);
-
+  const [localQuery, setLocalQuery] = useState(searchQuery);
   const dispatch = useDispatch();
-  const handleSubmit = (evt: React.FormEvent<HTMLFormElement>) => {
-    evt.preventDefault();
+
+  // Debounce search query updates (300ms delay)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      dispatch(setSearchQuery(localQuery));
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [localQuery, dispatch]);
+
+  // Sync local state with Redux when cleared externally
+  useEffect(() => {
+    if (searchQuery === "") {
+      setLocalQuery("");
+    }
+  }, [searchQuery]);
+
+  const handleSubmit = useCallback(
+    (evt: React.FormEvent<HTMLFormElement>) => {
+      evt.preventDefault();
+      setLocalQuery("");
+      dispatch(setSearchQuery(""));
+    },
+    [dispatch]
+  );
+
+  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setLocalQuery(e.target.value);
+  }, []);
+
+  const handleClear = useCallback(() => {
+    setLocalQuery("");
     dispatch(setSearchQuery(""));
-  };
+  }, [dispatch]);
+
+  const showClearButton = useMemo(() => localQuery.length > 0, [localQuery]);
+
   return (
     <div>
       <form action="" onSubmit={handleSubmit}>
         <StyledDiv>
           <Input
             type="text"
-            value={searchQuery}
+            value={localQuery}
             id="searchBar"
-            onChange={(e) => dispatch(setSearchQuery(e.target.value))}
+            onChange={handleChange}
           />
-          {!searchQuery.length ? (
+          {!showClearButton ? (
             <IconSpan>
               <IoSearch />
             </IconSpan>
           ) : (
-            <IconButton>
+            <IconButton
+              type="button"
+              onClick={handleClear}
+              aria-label="Clear search"
+            >
               <IoClose />
             </IconButton>
           )}

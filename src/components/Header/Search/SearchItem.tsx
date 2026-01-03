@@ -1,3 +1,4 @@
+import React, { memo, useCallback } from "react";
 import type { Book } from "../../../utils/types";
 import { useNavigate } from "react-router-dom";
 import { setSearchQuery } from "../../../store/slices/search";
@@ -84,6 +85,8 @@ const SearchItem = ({ book }: SearchItemProps) => {
               : ""
           }
           alt={book.title}
+          loading="lazy"
+          decoding="async"
         />
         <BookInfo>
           <BookTitle>

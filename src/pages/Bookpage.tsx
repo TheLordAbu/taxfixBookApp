@@ -5,7 +5,7 @@ import {
 } from "../store/api/endpoints/Books";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import BookItem from "../components/BookPage//BookItem";
 import BookBox from "../components/BookPage//BookBox";
 import BookPageLoader from "../components/BookPage/BookPageLoader";
@@ -120,12 +120,15 @@ const BookPage = () => {
   const { book } = useParams<{ book: string }>();
   const { data: bookData, isLoading, error } = useGetBookByKeyQuery(book || "");
   const navigate = useNavigate();
-  const getCoverUrl = (coverId?: number, size: "S" | "M" | "L" = "L") => {
-    if (coverId) {
-      return `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg`;
-    }
-    return null;
-  };
+  const getCoverUrl = useCallback(
+    (coverId?: number, size: "S" | "M" | "L" = "L") => {
+      if (coverId) {
+        return `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg`;
+      }
+      return null;
+    },
+    []
+  );
 
   const authorKeys = useMemo(() => {
     if (bookData?.authors && Array.isArray(bookData.authors)) {

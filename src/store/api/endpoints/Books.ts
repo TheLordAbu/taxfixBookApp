@@ -11,6 +11,7 @@ export const BooksApi = createApi({
   endpoints: (builder) => ({
     getAllBooks: builder.query<any, GetAllBooksParams>({
       query: ({ page, searchQuery }: GetAllBooksParams) => ({
+        keepUnusedDataFor: 300,
         url: `/search.json?q=${searchQuery}&page=${page}`,
       }),
     }),
