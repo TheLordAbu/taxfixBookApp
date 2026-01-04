@@ -1,9 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import AppLayout from "./AppLayout";
-import BookPageLoader from "./components/BookPage/BookPageLoader";
 
-// Lazy load pages for code splitting
 const IndexPage = lazy(() => import("./pages/IndexPage"));
 const BookPage = lazy(() => import("./pages/Bookpage"));
 

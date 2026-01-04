@@ -26,10 +26,11 @@ const Heading = styled.h1`
   font-size: 3rem;
   font-weight: 900;
   margin-bottom: 1rem;
+  line-height: 1.15;
   color: #154618;
 
   @media (min-width: 768px) {
-    font-size: 3.75rem;
+    font-size: 5rem;
   }
 `;
 

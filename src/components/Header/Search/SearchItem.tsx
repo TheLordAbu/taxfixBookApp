@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from "react";
+import React from "react";
 import type { Book } from "../../../utils/types";
 import { useNavigate } from "react-router-dom";
 import { setSearchQuery } from "../../../store/slices/search";

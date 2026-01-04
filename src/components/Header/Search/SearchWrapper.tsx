@@ -62,7 +62,6 @@ const SearchWrapper = () => {
       searchQuery,
     },
     {
-      // Skip query if search query is too short
       skip: !shouldShowResults,
     }
   );

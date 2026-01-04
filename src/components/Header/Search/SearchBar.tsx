@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { IoClose, IoSearch } from "react-icons/io5";
-import { useAppSelector } from "../../../hooks/redux";
 import { useDispatch } from "react-redux";
 import { setSearchQuery } from "../../../store/slices/search";
 import styled from "styled-components";
+import { useDebounce } from "use-debounce";
 
 const StyledDiv = styled.div`
   position: relative;
@@ -53,25 +53,16 @@ const IconSpan = styled.span`
 `;
 
 const SearchBar = () => {
-  const { searchQuery } = useAppSelector((state) => state.search);
-  const [localQuery, setLocalQuery] = useState(searchQuery);
+  const [localQuery, setLocalQuery] = useState("");
   const dispatch = useDispatch();
 
-  // Debounce search query updates (300ms delay)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      dispatch(setSearchQuery(localQuery));
-    }, 300);
+  // Debounce the local query value (300ms delay)
+  const [debouncedQuery] = useDebounce(localQuery, 300);
 
-    return () => clearTimeout(timer);
-  }, [localQuery, dispatch]);
-
-  // Sync local state with Redux when cleared externally
+  // Update Redux store with debounced value
   useEffect(() => {
-    if (searchQuery === "") {
-      setLocalQuery("");
-    }
-  }, [searchQuery]);
+    dispatch(setSearchQuery(debouncedQuery));
+  }, [debouncedQuery, dispatch]);
 
   const handleSubmit = useCallback(
     (evt: React.FormEvent<HTMLFormElement>) => {
